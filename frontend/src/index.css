@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* 오미(OMI) 디자인 토큰 — 오미 예약앱.dc.html 에서 추출 */
+@theme {
+  --color-cream: #f3ece0;
+  --color-cream-2: #f4ece1;
+  --color-cream-3: #f1e9dd;
+  --color-card: #fdfbf7;
+  --color-ink: #211711;
+  --color-ink-soft: #3f352c;
+  --color-muted: #80736a;
+  --color-muted-2: #9a8d80;
+  --color-terra: #c0492f;
+  --color-terra-dark: #a23d27;
+  --color-gold: #c49a3f;
+  --color-line: #e7ddcf;
+  --color-line-2: #ece2d4;
+
+  --font-sans: "IBM Plex Sans KR", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Gowun Batang", ui-serif, serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 모바일 풀스크린 컨테이너용 얇은 스크롤바 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 90, 60, 0.18);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes omi-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes omi-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes omi-toast {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

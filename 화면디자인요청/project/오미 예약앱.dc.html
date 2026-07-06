@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{ font-family:'IBM Plex Sans KR',sans-serif; -webkit-font-smoothing:antialiased; background:#F3ECE0; }
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb{ background:rgba(120,90,60,.18); border-radius:99px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  @keyframes omispin{ to{ transform:rotate(360deg); } }
+  @keyframes omiup{ from{ transform:translateY(100%);} to{ transform:translateY(0);} }
+  @keyframes omifade{ from{opacity:0;} to{opacity:1;} }
+  @keyframes omitoast{ from{opacity:0; transform:translate(-50%,10px);} to{opacity:1; transform:translate(-50%,0);} }
+  @keyframes omipop{ from{opacity:0; transform:scale(.96);} to{opacity:1; transform:scale(1);} }
+</style>
+</helmet>
+<div style="{{ rootStyle }}">
+
+  <!-- ============ TOP NAV (desktop) ============ -->
+  <sc-if value="{{ showTopNav }}" hint-placeholder-val="{{ false }}">
+    <header style="flex:0 0 auto; height:70px; background:rgba(253,251,247,.92); backdrop-filter:blur(12px); border-bottom:1px solid #ECE2D4; display:flex; align-items:center; justify-content:center; z-index:30;">
+      <div style="width:100%; max-width:1200px; padding:0 32px; display:flex; align-items:center; justify-content:space-between;">
+        <button onClick="{{ goHome }}" style="display:flex; align-items:baseline; gap:9px; background:none; border:none; cursor:pointer;">
+          <span style="font:400 26px 'Gowun Batang',serif; color:#211711; letter-spacing:.04em;">오미</span>
+          <span style="font:700 10px 'IBM Plex Sans KR'; letter-spacing:.3em; color:#C0492F;">O·M·I</span>
+        </button>
+        <nav style="display:flex; gap:6px;">
+          <sc-for list="{{ navLinks }}" as="n" hint-placeholder-count="3"><button onClick="{{ n.onTap }}" style="{{ n.style }}">{{ n.label }}</button></sc-for>
+        </nav>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button onClick="{{ openSearch }}" style="width:40px;height:40px;border-radius:50%;border:1px solid #ECE2D4;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+            <svg width="17" height="17" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="#C0492F" stroke-width="1.6"/><line x1="11" y1="11" x2="15" y2="15" stroke="#C0492F" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <sc-if value="{{ auth }}">
+            <button onClick="{{ goProfile }}" style="display:flex; align-items:center; gap:9px; background:none; border:none; cursor:pointer;">
+              <span style="font:500 13px 'IBM Plex Sans KR'; color:#3f352c;">{{ userName }}</span>
+              <span style="width:36px;height:36px;border-radius:50%;background:#C0492F;color:#fff;display:flex;align-items:center;justify-content:center;font:600 14px 'IBM Plex Sans KR';">{{ userInitial }}</span>
+            </button>
+          </sc-if>
+          <sc-if value="{{ notAuth }}">
+            <button onClick="{{ goProfile }}" style="padding:9px 18px; border-radius:11px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 13px 'IBM Plex Sans KR';">로그인</button>
+          </sc-if>
+        </div>
+      </div>
+    </header>
+  </sc-if>
+
+  <main ref="{{ mainRef }}" style="{{ mainStyle }}">
+
+    <!-- ============ S0 LOGIN ============ -->
+    <sc-if value="{{ isS0 }}" hint-placeholder-val="{{ true }}">
+    <section data-screen-label="S0 로그인" style="{{ loginSectionStyle }}">
+
+      <sc-if value="{{ wide }}">
+        <div style="flex:1; min-height:100%; display:flex;">
+          <div style="{{ loginHeroStyle }}">
+            <div style="position:absolute; inset:0; background:linear-gradient(160deg,rgba(40,20,10,.34),rgba(40,20,10,.66));"></div>
+            <div style="position:relative; padding:56px; height:100%; display:flex; flex-direction:column; justify-content:flex-end; color:#fff;">
+              <div style="font:700 12px 'IBM Plex Sans KR'; letter-spacing:.34em; color:#F4D9C9;">O·M·I</div>
+              <div style="font:400 64px 'Gowun Batang',serif; margin-top:10px; letter-spacing:.05em;">오미</div>
+              <div style="font:400 19px 'Gowun Batang',serif; margin-top:18px; line-height:1.6; max-width:420px;">예약 한 번으로<br>오늘의 미식이 완성돼요</div>
+            </div>
+          </div>
+          <div style="width:480px; flex:0 0 auto; display:flex; flex-direction:column; justify-content:center; padding:0 64px; background:#FDFBF7;">
+            <div style="font:400 13px 'IBM Plex Sans KR'; color:#9a8d80;">다섯 가지 맛, 한 번의 예약</div>
+            <h1 style="margin:10px 0 0; font:500 30px 'Gowun Batang',serif; color:#211711;">오미에 오신 걸 환영해요</h1>
+            <div style="font:400 14px 'IBM Plex Sans KR'; color:#80736A; margin-top:12px; line-height:1.7;">Google 계정으로 간편하게 시작하고<br>좋아하는 식당을 예약해 보세요.</div>
+            <button onClick="{{ login }}" style="margin-top:34px; display:flex; align-items:center; justify-content:center; gap:11px; height:56px; border-radius:14px; border:1px solid #E7DDD0; background:#fff; cursor:pointer; font:600 15px 'IBM Plex Sans KR'; color:#211711; box-shadow:0 3px 12px -5px rgba(0,0,0,.16);">
+              <span style="width:22px;height:22px;border-radius:50%;background:conic-gradient(#EA4335 0 25%,#FBBC05 25% 50%,#34A853 50% 75%,#4285F4 75%);display:flex;align-items:center;justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;background:#fff;"></span></span>
+              Google로 계속하기
+            </button>
+            <button onClick="{{ openSupport }}" style="margin-top:18px; background:none;border:none;cursor:pointer; font:400 12px 'IBM Plex Sans KR'; color:#9a8d80; text-decoration:underline; align-self:center;">고객센터</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ notWide }}">
+        <div style="min-height:100%; display:flex; flex-direction:column; background:linear-gradient(180deg,#FBF3E8 0%,#FDFBF7 55%); padding:0 24px;">
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:30px; padding:44px 0;">
+            <div style="text-align:center;">
+              <div style="font:700 12px 'IBM Plex Sans KR'; letter-spacing:.34em; color:#C0492F;">O·M·I</div>
+              <div style="font:400 48px 'Gowun Batang',serif; color:#211711; margin-top:8px; letter-spacing:.05em;">오미</div>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#80736A; margin-top:8px;">다섯 가지 맛, 한 번의 예약</div>
+            </div>
+            <div style="{{ loginBannerStyle }}">
+              <div style="position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:22px; background:linear-gradient(180deg,transparent 38%,rgba(40,20,10,.62));">
+                <div style="font:600 19px 'Gowun Batang',serif; color:#fff; line-height:1.45;">예약 한 번으로<br>오늘의 미식이 완성돼요</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding-bottom:40px; display:flex; flex-direction:column; gap:14px;">
+            <div style="text-align:center; font:400 12px 'IBM Plex Sans KR'; color:#9a8d80;">간편하게 시작하기</div>
+            <button onClick="{{ login }}" style="display:flex; align-items:center; justify-content:center; gap:11px; height:54px; border-radius:14px; border:1px solid #E7DDD0; background:#fff; cursor:pointer; font:600 15px 'IBM Plex Sans KR'; color:#211711; box-shadow:0 3px 12px -5px rgba(0,0,0,.16);">
+              <span style="width:22px;height:22px;border-radius:50%;background:conic-gradient(#EA4335 0 25%,#FBBC05 25% 50%,#34A853 50% 75%,#4285F4 75%);display:flex;align-items:center;justify-content:center;"><span style="width:9px;height:9px;border-radius:50%;background:#fff;"></span></span>
+              Google로 계속하기
+            </button>
+            <button onClick="{{ openSupport }}" style="background:none;border:none;cursor:pointer; font:400 12px 'IBM Plex Sans KR'; color:#9a8d80; text-decoration:underline; align-self:center;">고객센터</button>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+    </sc-if>
+
+    <!-- ============ S1 HOME ============ -->
+    <sc-if value="{{ isS1 }}">
+    <section data-screen-label="S1 홈" style="min-height:100%; background:#FDFBF7;">
+      <header style="{{ homeHeaderStyle }}">
+        <div style="{{ pageWrap }}">
+          <sc-if value="{{ notWide }}">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <button style="display:flex;align-items:center;gap:5px; background:none;border:none; font:600 16px 'IBM Plex Sans KR'; color:#211711; cursor:pointer;">서울 한남동 <span style="color:#C0492F;">▾</span></button>
+              <div style="width:34px;height:34px;border-radius:50%;background:#C0492F;color:#fff;display:flex;align-items:center;justify-content:center;font:600 13px 'IBM Plex Sans KR';">{{ userInitial }}</div>
+            </div>
+          </sc-if>
+          <button onClick="{{ openSearch }}" style="{{ homeSearchBtnStyle }}">
+            <svg width="16" height="16" viewBox="0 0 16 16" style="flex:0 0 auto;"><circle cx="7" cy="7" r="5" fill="none" stroke="#C0492F" stroke-width="1.6"/><line x1="11" y1="11" x2="15" y2="15" stroke="#C0492F" stroke-width="1.6" stroke-linecap="round"/></svg>
+            맛집·지역을 검색해 보세요
+          </button>
+        </div>
+      </header>
+      <div style="{{ pageWrap }}">
+        <div style="{{ catWrapStyle }}">
+          <sc-for list="{{ categories }}" as="c" hint-placeholder-count="7"><button onClick="{{ c.onTap }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+        </div>
+        <div style="{{ homeSectionHeadStyle }}">
+          <h2 style="margin:0; font:600 21px 'Gowun Batang',serif; color:#211711;">지금 예약 가능</h2>
+          <span style="display:flex;align-items:center;gap:5px; font:500 12px 'IBM Plex Sans KR'; color:#2E7D5B;"><span style="width:6px;height:6px;border-radius:50%;background:#2E7D5B;"></span>실시간</span>
+        </div>
+        <div style="{{ availContainerStyle }}">
+          <sc-for list="{{ homeAvailable }}" as="r" hint-placeholder-count="3">
+            <div onClick="{{ r.onTap }}" style="{{ r.availCardStyle }}">
+              <div style="{{ r.coverStyle }}">
+                <span style="position:absolute;top:10px;left:10px; font:600 10px 'IBM Plex Sans KR'; color:#fff; background:#C0492F; padding:3px 8px; border-radius:999px;">예약 가능</span>
+              </div>
+              <div style="margin-top:10px;">
+                <div style="font:600 15px 'IBM Plex Sans KR'; color:#211711;">{{ r.name }}</div>
+                <div style="font:400 12px 'IBM Plex Sans KR'; color:#80736A; margin-top:3px;"><span style="color:#C49A3F;">★</span> {{ r.rating }} ({{ r.reviews }}) · {{ r.cuisineLabel }}</div>
+                <div style="font:400 12px 'IBM Plex Sans KR'; color:#9a8d80; margin-top:1px;">{{ r.region }} · {{ r.price }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="{{ homeSectionHeadStyle }}"><h2 style="margin:0; font:600 21px 'Gowun Batang',serif; color:#211711;">인기 급상승</h2></div>
+        <div style="{{ popularContainerStyle }}">
+          <sc-for list="{{ homePopular }}" as="r" hint-placeholder-count="6">
+            <div onClick="{{ r.onTap }}" style="{{ popularRowStyle }}">
+              <div style="font:700 19px 'Gowun Batang',serif; color:#C0492F; width:18px; text-align:center;">{{ r.rank }}</div>
+              <div style="{{ r.thumbStyle }}"></div>
+              <div style="flex:1; min-width:0;">
+                <div style="font:600 15px 'IBM Plex Sans KR'; color:#211711;">{{ r.name }}</div>
+                <div style="font:400 12px 'IBM Plex Sans KR'; color:#80736A; margin-top:3px;"><span style="color:#C49A3F;">★</span> {{ r.rating }} ({{ r.reviews }}) · {{ r.cuisineLabel }}</div>
+                <div style="font:400 12px 'IBM Plex Sans KR'; color:#9a8d80; margin-top:1px;">{{ r.region }} · {{ r.price }}</div>
+              </div>
+              <div style="color:#C9BCAD; font-size:20px;">›</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="height:28px;"></div>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ S2 SEARCH ============ -->
+    <sc-if value="{{ isS2 }}">
+    <section data-screen-label="S2 검색" style="min-height:100%; background:#FDFBF7;">
+      <header style="{{ searchHeaderStyle }}">
+        <div style="{{ pageWrap }}">
+          <div style="display:flex; gap:10px; align-items:center; padding:12px 0 4px;">
+            <sc-if value="{{ notWide }}"><button onClick="{{ back }}" style="background:none;border:none;cursor:pointer; font-size:26px; color:#211711; line-height:1; padding:0 2px;">‹</button></sc-if>
+            <div style="flex:1; display:flex; align-items:center; gap:8px; height:46px; padding:0 14px; border-radius:12px; border:1px solid #ECE2D4; background:#fff;">
+              <svg width="16" height="16" viewBox="0 0 16 16" style="flex:0 0 auto;"><circle cx="7" cy="7" r="5" fill="none" stroke="#C0492F" stroke-width="1.6"/><line x1="11" y1="11" x2="15" y2="15" stroke="#C0492F" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input value="{{ query }}" onChange="{{ setQuery }}" placeholder="식당·지역·메뉴 검색" style="flex:1; border:none; outline:none; background:none; font:400 14px 'IBM Plex Sans KR'; color:#211711;" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; overflow-x:auto; padding:8px 0 10px;">
+            <sc-for list="{{ filterChips }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.onTap }}" style="{{ f.style }}">{{ f.label }} ▾</button></sc-for>
+            <button onClick="{{ resetAll }}" style="padding:8px 14px;border-radius:999px;border:1px solid #E7DDCF;background:#fff;color:#9a8d80;cursor:pointer;white-space:nowrap;font:400 13px 'IBM Plex Sans KR';">초기화</button>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:2px 0 10px; border-bottom:1px solid #F1E9DD;">
+            <div style="display:flex; gap:4px;"><sc-for list="{{ sortOptions }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.onTap }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div>
+            <div style="display:flex; border:1px solid #ECE2D4; border-radius:9px; overflow:hidden;">
+              <button onClick="{{ setListView }}" style="{{ listBtnStyle }}">목록</button>
+              <button onClick="{{ setMapView }}" style="{{ mapBtnStyle }}">지도</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div style="{{ pageWrap }}">
+        <div style="display:flex; align-items:center; gap:7px; padding:8px 16px; background:#FBF3E8; border-radius:0;">
+          <span style="font:500 10px monospace; color:#9a8d80;">상태 미리보기</span>
+          <sc-for list="{{ demoOptions }}" as="d" hint-placeholder-count="4"><button onClick="{{ d.onTap }}" style="{{ d.style }}">{{ d.label }}</button></sc-for>
+        </div>
+
+        <div style="padding-bottom:24px;">
+          <sc-if value="{{ showResults }}">
+            <div>
+              <div style="padding:13px 16px 4px; font:400 12px 'IBM Plex Sans KR'; color:#80736A;">검색 결과 {{ resultCount }}곳</div>
+              <sc-if value="{{ isListView }}">
+                <div style="{{ resultsContainerStyle }}">
+                  <sc-for list="{{ results }}" as="r" hint-placeholder-count="4">
+                    <div onClick="{{ r.onTap }}" style="{{ resultRowStyle }}">
+                      <div style="{{ r.thumbStyle }}"></div>
+                      <div style="flex:1; min-width:0;">
+                        <div style="font:600 16px 'IBM Plex Sans KR'; color:#211711;">{{ r.name }}</div>
+                        <div style="font:400 12px 'IBM Plex Sans KR'; color:#80736A; margin-top:4px;"><span style="color:#C49A3F;">★</span> {{ r.rating }} ({{ r.reviews }}) · {{ r.cuisineLabel }}</div>
+                        <div style="font:400 12px 'IBM Plex Sans KR'; color:#9a8d80; margin-top:2px;">{{ r.region }} · {{ r.price }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ isMapView }}">
+                <div style="{{ mapBoxStyle }}">
+                  <div style="position:absolute; top:14%; left:0; right:0; height:18px; background:#EDE7DA; transform:rotate(-6deg);"></div>
+                  <div style="position:absolute; top:60%; left:-10%; right:-10%; height:22px; background:#EDE7DA; transform:rotate(4deg);"></div>
+                  <sc-for list="{{ results }}" as="r" hint-placeholder-count="4">
+                    <div onClick="{{ r.onTap }}" style="{{ r.pinStyle }}">
+                      <div style="background:#C0492F; color:#fff; font:600 11px 'IBM Plex Sans KR'; padding:4px 9px; border-radius:999px; white-space:nowrap; box-shadow:0 3px 8px -2px rgba(0,0,0,.3);">{{ r.name }}</div>
+                      <div style="width:10px;height:10px;background:#C0492F;transform:rotate(45deg);margin-top:-3px;"></div>
+                    </div>
+                  </sc-for>
+                  <span style="position:absolute; bottom:10px; right:10px; font:500 9px monospace; color:#7d8a76; background:rgba(255,255,255,.8); padding:3px 7px; border-radius:5px;">카카오맵 영역</span>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showLoading }}">
+            <div style="{{ resultsContainerStyle }}">
+              <sc-for list="{{ skeletons }}" as="s" hint-placeholder-count="4">
+                <div style="{{ resultRowStyle }}">
+                  <div style="width:84px;height:84px;border-radius:13px; flex:0 0 auto; background:#F0E8DC; animation:omifade 1s ease-in-out infinite alternate;"></div>
+                  <div style="flex:1; padding-top:6px;">
+                    <div style="width:55%;height:15px;border-radius:6px; background:#F0E8DC; animation:omifade 1s ease-in-out infinite alternate;"></div>
+                    <div style="width:75%;height:11px;border-radius:6px; background:#F2ECE2; margin-top:10px; animation:omifade 1s ease-in-out infinite alternate;"></div>
+                    <div style="width:40%;height:11px;border-radius:6px; background:#F2ECE2; margin-top:8px; animation:omifade 1s ease-in-out infinite alternate;"></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showEmpty }}">
+            <div style="padding:70px 32px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="width:64px;height:64px;border-radius:50%; background:#F4ECE1; display:flex; align-items:center; justify-content:center;"><svg width="26" height="26" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="#C9BCAD" stroke-width="1.6"/><line x1="11" y1="11" x2="15" y2="15" stroke="#C9BCAD" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+              <div style="font:600 16px 'IBM Plex Sans KR'; color:#211711;">검색 결과가 없어요</div>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#9a8d80; line-height:1.6;">다른 키워드로 검색하거나<br>필터를 조정해 보세요</div>
+              <button onClick="{{ resetAll }}" style="margin-top:6px; padding:11px 22px; border-radius:12px; border:1px solid #E7DDCF; background:#fff; color:#C0492F; cursor:pointer; font:600 14px 'IBM Plex Sans KR';">필터 초기화</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showError }}">
+            <div style="padding:70px 32px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="width:64px;height:64px;border-radius:50%; background:#FBEDE9; display:flex; align-items:center; justify-content:center; font:700 26px 'Gowun Batang',serif; color:#C0492F;">!</div>
+              <div style="font:600 16px 'IBM Plex Sans KR'; color:#211711;">잠시 문제가 발생했어요</div>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#9a8d80; line-height:1.6;">네트워크 상태를 확인한 뒤<br>다시 시도해 주세요</div>
+              <button onClick="{{ openSearch }}" style="margin-top:6px; padding:11px 24px; border-radius:12px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 14px 'IBM Plex Sans KR';">다시 시도</button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ S3 DETAIL ============ -->
+    <sc-if value="{{ isS3 }}">
+    <section data-screen-label="S3 식당 상세" style="min-height:100%; background:#FDFBF7;">
+      <div style="{{ detailWrap }}">
+        <div style="{{ detailGrid }}">
+
+          <div style="min-width:0;">
+            <div onClick="{{ nextGallery }}" style="{{ heroStyle }}">
+              <div style="position:absolute; top:14px; left:14px; right:14px; display:flex; justify-content:space-between;">
+                <sc-if value="{{ notWide }}"><button onClick="{{ back }}" style="width:38px;height:38px;border-radius:50%; border:none; background:rgba(255,255,255,.92); cursor:pointer; font-size:22px; color:#211711; display:flex; align-items:center; justify-content:center;">‹</button></sc-if>
+                <sc-if value="{{ wide }}"><span></span></sc-if>
+                <button style="height:34px; padding:0 14px; border-radius:999px; border:none; background:rgba(255,255,255,.92); cursor:pointer; font:500 12px 'IBM Plex Sans KR'; color:#211711;">공유</button>
+              </div>
+              <div style="position:absolute; bottom:16px; left:0; right:0; display:flex; justify-content:center; gap:6px;">
+                <sc-for list="{{ galleryDots }}" as="d" hint-placeholder-count="4"><button onClick="{{ d.onTap }}" style="{{ d.style }}"></button></sc-for>
+              </div>
+            </div>
+
+            <div style="{{ detailBodyPad }}">
+              <div style="font:600 12px 'IBM Plex Sans KR'; color:#C0492F;">{{ cur.cuisineLabel }}</div>
+              <h1 style="margin:5px 0 0; font:500 28px 'Gowun Batang',serif; color:#211711;">{{ cur.name }}</h1>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#80736A; margin-top:7px;"><span style="color:#C49A3F;">★ {{ cur.rating }}</span> ({{ cur.reviews }}) · {{ cur.region }} · {{ cur.price }}</div>
+              <div style="margin-top:13px; display:flex; gap:7px; flex-wrap:wrap;">
+                <sc-for list="{{ curTags }}" as="t" hint-placeholder-count="2"><span style="padding:6px 12px; border-radius:999px; background:#F4ECE1; font:500 12px 'IBM Plex Sans KR'; color:#7a6e63;">{{ t.label }}</span></sc-for>
+              </div>
+              <div style="margin-top:16px; display:flex; flex-direction:column; gap:9px;">
+                <div style="display:flex; gap:10px;"><span style="font:500 13px 'IBM Plex Sans KR'; color:#9a8d80; width:48px; flex:0 0 auto;">영업</span><span style="font:400 13px 'IBM Plex Sans KR'; color:#3f352c;">{{ cur.hours }}</span></div>
+                <div style="display:flex; gap:10px;"><span style="font:500 13px 'IBM Plex Sans KR'; color:#9a8d80; width:48px; flex:0 0 auto;">주소</span><span style="font:400 13px 'IBM Plex Sans KR'; color:#3f352c;">{{ cur.address }}</span></div>
+              </div>
+            </div>
+
+            <div style="{{ detailDivider }}"></div>
+            <div style="{{ detailBodyPad }}">
+              <h2 style="margin:0 0 14px; font:600 19px 'Gowun Batang',serif; color:#211711;">대표 메뉴</h2>
+              <div style="display:flex; flex-direction:column; gap:13px;">
+                <sc-for list="{{ curMenu }}" as="m" hint-placeholder-count="4">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline; gap:14px;">
+                    <span style="font:400 15px 'IBM Plex Sans KR'; color:#3f352c;">{{ m.name }}</span>
+                    <span style="font:500 14px 'Gowun Batang',serif; color:#211711; white-space:nowrap;">₩ {{ m.price }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="{{ detailDivider }}"></div>
+            <div style="{{ detailBodyPad }}">
+              <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                <h2 style="margin:0; font:600 19px 'Gowun Batang',serif; color:#211711;">리뷰 {{ cur.reviews }}</h2>
+                <span style="font:400 11px 'IBM Plex Sans KR'; color:#A89C8E;">읽기 전용</span>
+              </div>
+              <div style="display:flex; gap:18px; align-items:center; margin:16px 0 18px;">
+                <div style="text-align:center; flex:0 0 auto;">
+                  <div style="font:700 34px 'Gowun Batang',serif; color:#211711;">{{ cur.rating }}</div>
+                  <div style="font:500 13px; color:#C49A3F; letter-spacing:1px;">★★★★★</div>
+                </div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+                  <sc-for list="{{ dist }}" as="d" hint-placeholder-count="5">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span style="font:400 11px 'IBM Plex Sans KR'; color:#9a8d80; width:26px;">{{ d.star }}</span>
+                      <div style="flex:1; height:6px; border-radius:999px; background:#F0E8DC;"><div style="{{ d.barStyle }}"></div></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="{{ reviewsContainerStyle }}">
+                <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="3">
+                  <div style="padding:14px; border:1px solid #F1E9DD; border-radius:13px; background:#fff;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <span style="font:600 13px 'IBM Plex Sans KR'; color:#211711;">{{ r.name }}</span>
+                      <span style="font:400 11px 'IBM Plex Sans KR'; color:#A89C8E;">{{ r.date }}</span>
+                    </div>
+                    <div style="font:500 12px; color:#C49A3F; letter-spacing:1px; margin:5px 0 7px;">{{ r.stars }}</div>
+                    <div style="font:400 13px 'IBM Plex Sans KR'; color:#5c5147; line-height:1.6;">{{ r.body }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="{{ detailDivider }}"></div>
+            <div style="{{ detailBodyPadLast }}">
+              <h2 style="margin:0 0 14px; font:600 19px 'Gowun Batang',serif; color:#211711;">위치</h2>
+              <div style="height:180px; border-radius:14px; overflow:hidden; position:relative; background:linear-gradient(0deg,#E4EAE0,#E4EAE0), repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px 42px), repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 42px); border:1px solid #E1DBCF;">
+                <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center;">
+                  <div style="background:#C0492F;color:#fff;font:600 11px 'IBM Plex Sans KR';padding:4px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px -2px rgba(0,0,0,.3);">{{ cur.name }}</div>
+                  <div style="width:10px;height:10px;background:#C0492F;transform:rotate(45deg);margin-top:-3px;"></div>
+                </div>
+                <span style="position:absolute; bottom:9px; right:9px; font:500 9px monospace; color:#7d8a76; background:rgba(255,255,255,.8); padding:3px 7px; border-radius:5px;">카카오맵 영역</span>
+              </div>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#5c5147; margin-top:11px;">{{ cur.address }}</div>
+              <button style="margin-top:11px; width:100%; height:44px; border-radius:12px; border:1px solid #E7DDCF; background:#fff; color:#3f352c; cursor:pointer; font:500 14px 'IBM Plex Sans KR';">카카오맵 길찾기</button>
+            </div>
+          </div>
+
+          <!-- desktop booking sidebar -->
+          <sc-if value="{{ wide }}">
+            <aside style="position:sticky; top:24px; align-self:start; background:#fff; border:1px solid #F0E8DC; border-radius:18px; padding:22px; box-shadow:0 16px 40px -26px rgba(80,50,30,.35);">
+              <div style="font:500 22px 'Gowun Batang',serif; color:#211711;">{{ cur.name }}</div>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#80736A; margin-top:6px;"><span style="color:#C49A3F;">★ {{ cur.rating }}</span> ({{ cur.reviews }}) · {{ cur.price }}</div>
+              <div style="height:1px; background:#F1E9DD; margin:18px 0;"></div>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#5c5147; line-height:1.7;">{{ cur.hours }}</div>
+              <button onClick="{{ reserveGuard }}" style="margin-top:18px; width:100%; height:54px; border-radius:14px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 16px 'IBM Plex Sans KR';">예약하기</button>
+              <button onClick="{{ callRestaurant }}" style="margin-top:10px; width:100%; height:48px; border-radius:13px; border:1px solid #E7DDCF; background:#fff; color:#3f352c; cursor:pointer; font:500 14px 'IBM Plex Sans KR';">전화 문의</button>
+            </aside>
+          </sc-if>
+        </div>
+      </div>
+
+      <!-- mobile bottom action bar -->
+      <sc-if value="{{ notWide }}">
+        <div style="position:sticky; bottom:0; display:flex; gap:11px; padding:12px 16px; background:#fff; border-top:1px solid #EFE7DC;">
+          <button onClick="{{ callRestaurant }}" style="width:84px; flex:0 0 auto; height:52px; border-radius:13px; border:1px solid #E7DDCF; background:#fff; color:#3f352c; cursor:pointer; font:500 14px 'IBM Plex Sans KR';">전화</button>
+          <button onClick="{{ reserveGuard }}" style="flex:1; height:52px; border-radius:13px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 16px 'IBM Plex Sans KR';">예약하기</button>
+        </div>
+      </sc-if>
+    </section>
+    </sc-if>
+
+    <!-- ============ S4 DATETIME ============ -->
+    <sc-if value="{{ isS4 }}">
+    <section data-screen-label="S4 예약 일시·인원" style="min-height:100%; background:#FDFBF7; display:flex; flex-direction:column;">
+      <header style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; padding:12px 16px; background:#FDFBF7; border-bottom:1px solid #F1E9DD;">
+        <button onClick="{{ back }}" style="background:none;border:none;cursor:pointer; font-size:26px; color:#211711; line-height:1;">‹</button>
+        <div><div style="font:600 16px 'IBM Plex Sans KR'; color:#211711;">예약</div><div style="font:400 12px 'IBM Plex Sans KR'; color:#9a8d80;">{{ cur.name }}</div></div>
+      </header>
+      <div style="flex:1; padding:22px 20px 24px;">
+        <div style="{{ formWrap }}">
+          <h3 style="margin:0 0 12px; font:600 15px 'IBM Plex Sans KR'; color:#211711;">인원</h3>
+          <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 4px;">
+            <span style="font:400 14px 'IBM Plex Sans KR'; color:#5c5147;">예약 인원을 선택하세요</span>
+            <div style="display:flex; align-items:center; gap:18px;">
+              <button onClick="{{ decParty }}" style="width:38px;height:38px;border-radius:50%;border:1px solid #E0D5C5;background:#fff;cursor:pointer;font-size:20px;color:#C0492F;">−</button>
+              <span style="font:600 19px 'Gowun Batang',serif; color:#211711; min-width:42px; text-align:center;">{{ party }}명</span>
+              <button onClick="{{ incParty }}" style="width:38px;height:38px;border-radius:50%;border:1px solid #E0D5C5;background:#fff;cursor:pointer;font-size:20px;color:#C0492F;">+</button>
+            </div>
+          </div>
+
+          <h3 style="margin:26px 0 14px; font:600 15px 'IBM Plex Sans KR'; color:#211711;">날짜</h3>
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <button onClick="{{ prevMonth }}" style="background:none;border:none;cursor:pointer;font-size:22px;color:#9a8d80;padding:0 8px;">‹</button>
+            <span style="font:600 16px 'Gowun Batang',serif; color:#211711;">{{ monthLabel }}</span>
+            <button onClick="{{ nextMonth }}" style="background:none;border:none;cursor:pointer;font-size:22px;color:#9a8d80;padding:0 8px;">›</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:6px;">
+            <sc-for list="{{ weekdays }}" as="w" hint-placeholder-count="7"><div style="text-align:center; font:500 11px 'IBM Plex Sans KR'; color:#A89C8E; padding:4px 0;">{{ w }}</div></sc-for>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px;">
+            <sc-for list="{{ dayCells }}" as="d" hint-placeholder-count="35"><button onClick="{{ d.onTap }}" style="{{ d.style }}">{{ d.label }}</button></sc-for>
+          </div>
+          <div style="font:400 11px 'IBM Plex Sans KR'; color:#A89C8E; margin-top:10px;">· 매주 월요일은 휴무입니다.</div>
+
+          <sc-if value="{{ hasDate }}">
+            <div>
+              <h3 style="margin:26px 0 14px; font:600 15px 'IBM Plex Sans KR'; color:#211711;">시간</h3>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:9px;">
+                <sc-for list="{{ slots }}" as="s" hint-placeholder-count="9"><button onClick="{{ s.onTap }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+      <div style="{{ footerStyle }}">
+        <div style="{{ formWrap }}">
+          <div style="font:400 12px 'IBM Plex Sans KR'; color:#80736A; text-align:center; margin-bottom:9px;">{{ s4Summary }}</div>
+          <button onClick="{{ gotoInfo }}" style="{{ nextStyle }}">다음</button>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ S5 INFO ============ -->
+    <sc-if value="{{ isS5 }}">
+    <section data-screen-label="S5 예약자 정보·확인" style="min-height:100%; background:#FDFBF7; display:flex; flex-direction:column;">
+      <header style="position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:8px; padding:12px 16px; background:#FDFBF7; border-bottom:1px solid #F1E9DD;">
+        <button onClick="{{ back }}" style="background:none;border:none;cursor:pointer; font-size:26px; color:#211711; line-height:1;">‹</button>
+        <div style="font:600 16px 'IBM Plex Sans KR'; color:#211711;">예약자 정보</div>
+      </header>
+      <div style="flex:1; padding:20px 20px 24px;">
+        <div style="{{ formWrap }}">
+          <div style="background:#FBF3E8; border:1px solid #F0E3D0; border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:9px;">
+            <sc-for list="{{ s5Summary }}" as="row" hint-placeholder-count="3">
+              <div style="display:flex; gap:14px;"><span style="font:500 13px 'IBM Plex Sans KR'; color:#9a8d80; width:44px; flex:0 0 auto;">{{ row.0 }}</span><span style="font:500 14px 'IBM Plex Sans KR'; color:#211711;">{{ row.1 }}</span></div>
+            </sc-for>
+          </div>
+
+          <div style="margin-top:24px; display:flex; flex-direction:column; gap:18px;">
+            <div>
+              <label style="display:block; font:600 13px 'IBM Plex Sans KR'; color:#3f352c; margin-bottom:8px;">예약자 이름</label>
+              <input value="{{ name }}" onChange="{{ setName }}" placeholder="이름" style="width:100%; height:50px; padding:0 14px; border-radius:12px; border:1px solid #E7DDCF; background:#fff; outline:none; font:400 14px 'IBM Plex Sans KR'; color:#211711;" />
+            </div>
+            <div>
+              <label style="display:block; font:600 13px 'IBM Plex Sans KR'; color:#3f352c; margin-bottom:8px;">연락처 <span style="color:#C0492F;">*</span></label>
+              <input value="{{ phone }}" onChange="{{ setPhone }}" placeholder="010-0000-0000" inputmode="tel" style="width:100%; height:50px; padding:0 14px; border-radius:12px; border:1px solid #E7DDCF; background:#fff; outline:none; font:400 14px 'IBM Plex Sans KR'; color:#211711;" />
+              <sc-if value="{{ phoneErr }}"><div style="font:400 11px 'IBM Plex Sans KR'; color:#C0492F; margin-top:6px;">올바른 휴대폰 번호를 입력해 주세요</div></sc-if>
+              <div style="font:400 11px 'IBM Plex Sans KR'; color:#A89C8E; margin-top:6px;">Google 계정에 없는 연락처를 입력받습니다.</div>
+            </div>
+            <div>
+              <label style="display:block; font:600 13px 'IBM Plex Sans KR'; color:#3f352c; margin-bottom:8px;">요청사항 <span style="color:#A89C8E; font-weight:400;">(선택)</span></label>
+              <textarea value="{{ request }}" onChange="{{ setRequest }}" placeholder="매장에 전달할 내용을 적어주세요" style="width:100%; height:84px; padding:12px 14px; border-radius:12px; border:1px solid #E7DDCF; background:#fff; outline:none; resize:none; font:400 14px 'IBM Plex Sans KR'; color:#211711;"></textarea>
+            </div>
+            <div onClick="{{ toggleAgree }}" style="display:flex; align-items:center; gap:12px; padding:14px; border:1px solid #F0E3D0; border-radius:12px; background:#FBF3E8; cursor:pointer;">
+              <div style="{{ agreeBox }}">{{ agreeMark }}</div>
+              <span style="font:500 13px 'IBM Plex Sans KR'; color:#3f352c;">예약 약관 및 노쇼 정책에 동의합니다 <span style="color:#C0492F;">(필수)</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="{{ footerStyle }}">
+        <div style="{{ formWrap }}"><button onClick="{{ confirmReservation }}" style="{{ confirmStyle }}">예약 확정</button></div>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ S6 COMPLETE ============ -->
+    <sc-if value="{{ isS6 }}">
+    <section data-screen-label="S6 예약 완료" style="min-height:100%; background:linear-gradient(180deg,#FBF3E8 0%,#FDFBF7 50%); display:flex; flex-direction:column; align-items:center; padding:0 24px;">
+      <div style="{{ completeWrap }}">
+        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:18px; padding:40px 0;">
+          <div style="width:78px;height:78px;border-radius:50%; background:#C0492F; display:flex; align-items:center; justify-content:center; color:#fff; font-size:38px; box-shadow:0 12px 30px -10px rgba(192,73,47,.55); animation:omipop .4s ease;">✓</div>
+          <div style="text-align:center;">
+            <div style="font:500 24px 'Gowun Batang',serif; color:#211711;">예약이 확정되었어요</div>
+            <div style="font:400 13px 'IBM Plex Sans KR'; color:#80736A; margin-top:8px;">예약번호 <span style="font-weight:600; color:#C0492F;">{{ lastResNo }}</span></div>
+          </div>
+          <div style="width:100%; background:#fff; border:1px solid #F0E3D0; border-radius:16px; padding:18px; display:flex; flex-direction:column; gap:11px; box-shadow:0 8px 24px -16px rgba(80,50,30,.3);">
+            <sc-for list="{{ s6Summary }}" as="row" hint-placeholder-count="3">
+              <div style="display:flex; gap:14px;"><span style="font:500 13px 'IBM Plex Sans KR'; color:#9a8d80; width:44px; flex:0 0 auto;">{{ row.0 }}</span><span style="font:500 14px 'IBM Plex Sans KR'; color:#211711;">{{ row.1 }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding-bottom:36px; display:flex; flex-direction:column; gap:11px;">
+          <button onClick="{{ goReservations }}" style="width:100%; height:54px; border-radius:14px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 16px 'IBM Plex Sans KR';">내 예약 보기</button>
+          <button onClick="{{ goHome }}" style="width:100%; height:54px; border-radius:14px; border:1px solid #E7DDCF; background:#fff; color:#3f352c; cursor:pointer; font:600 16px 'IBM Plex Sans KR';">홈으로</button>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ S7 MY RESERVATIONS ============ -->
+    <sc-if value="{{ isS7 }}">
+    <section data-screen-label="S7 내 예약내역" style="min-height:100%; background:#FDFBF7;">
+      <header style="{{ resHeaderStyle }}">
+        <div style="{{ pageWrapNarrow }}">
+          <div style="padding:16px 0 12px; font:600 22px 'Gowun Batang',serif; color:#211711;">내 예약</div>
+          <div style="display:flex; border-bottom:1px solid #F1E9DD;"><sc-for list="{{ resTabs }}" as="t" hint-placeholder-count="2"><button onClick="{{ t.onTap }}" style="{{ t.style }}">{{ t.label }}</button></sc-for></div>
+        </div>
+      </header>
+      <div style="{{ pageWrapNarrow }}">
+        <div style="padding:16px 16px 28px;">
+          <sc-if value="{{ resEmpty }}">
+            <div style="padding:70px 32px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px;">
+              <div style="width:64px;height:64px;border-radius:50%; background:#F4ECE1;"></div>
+              <div style="font:600 16px 'IBM Plex Sans KR'; color:#211711;">예약 내역이 없어요</div>
+              <div style="font:400 13px 'IBM Plex Sans KR'; color:#9a8d80; line-height:1.6;">마음에 드는 식당을 찾아<br>첫 예약을 시작해 보세요</div>
+              <button onClick="{{ openSearch }}" style="margin-top:6px; padding:11px 22px; border-radius:12px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 14px 'IBM Plex Sans KR';">맛집 둘러보기</button>
+            </div>
+          </sc-if>
+          <div style="display:flex; flex-direction:column; gap:13px;">
+            <sc-for list="{{ resList }}" as="r" hint-placeholder-count="2">
+              <div style="border:1px solid #F0E8DC; border-radius:15px; overflow:hidden; background:#fff;">
+                <div onClick="{{ r.onExpand }}" style="display:flex; gap:13px; padding:15px; cursor:pointer; align-items:center;">
+                  <div style="{{ r.thumbStyle }}"></div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="display:flex; align-items:center; gap:8px;"><span style="font:600 15px 'IBM Plex Sans KR'; color:#211711;">{{ r.restaurant }}</span><span style="{{ r.statusStyle }}">{{ r.status }}</span></div>
+                    <div style="font:400 12px 'IBM Plex Sans KR'; color:#80736A; margin-top:5px;">{{ r.date }} · {{ r.time }} · {{ r.party }}명</div>
+                  </div>
+                  <div style="color:#C9BCAD; font-size:18px;">›</div>
+                </div>
+                <sc-if value="{{ r.expanded }}">
+                  <div style="padding:0 15px 15px;">
+                    <div style="border-top:1px solid #F4ECE1; padding-top:13px; display:flex; flex-direction:column; gap:8px;">
+                      <div style="display:flex; gap:14px;"><span style="font:500 12px 'IBM Plex Sans KR'; color:#9a8d80; width:54px;">좌석</span><span style="font:400 13px 'IBM Plex Sans KR'; color:#3f352c;">{{ r.seat }}</span></div>
+                      <div style="display:flex; gap:14px;"><span style="font:500 12px 'IBM Plex Sans KR'; color:#9a8d80; width:54px;">예약번호</span><span style="font:400 13px 'IBM Plex Sans KR'; color:#3f352c;">{{ r.no }}</span></div>
+                    </div>
+                    <sc-if value="{{ r.canManage }}">
+                      <div style="display:flex; gap:9px; margin-top:14px;">
+                        <button onClick="{{ r.onChange }}" style="flex:1; height:44px; border-radius:11px; border:1px solid #E7DDCF; background:#fff; color:#3f352c; cursor:pointer; font:500 14px 'IBM Plex Sans KR';">변경</button>
+                        <button onClick="{{ r.onCancel }}" style="flex:1; height:44px; border-radius:11px; border:1px solid #EAD2CC; background:#fff; color:#C0492F; cursor:pointer; font:500 14px 'IBM Plex Sans KR';">취소</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- ============ PROFILE ============ -->
+    <sc-if value="{{ isProfile }}">
+    <section data-screen-label="마이" style="min-height:100%; background:#FDFBF7;">
+      <div style="{{ pageWrapNarrow }}">
+        <div style="padding:16px 18px 12px; font:600 22px 'Gowun Batang',serif; color:#211711;">마이</div>
+        <div style="display:flex; align-items:center; gap:14px; padding:8px 20px 22px;">
+          <div style="width:58px;height:58px;border-radius:50%;background:#C0492F;color:#fff;display:flex;align-items:center;justify-content:center;font:600 22px 'Gowun Batang',serif;">{{ userInitial }}</div>
+          <div><div style="font:600 17px 'IBM Plex Sans KR'; color:#211711;">{{ userName }}</div><div style="font:400 12px 'IBM Plex Sans KR'; color:#9a8d80; margin-top:3px;">{{ userEmail }}</div></div>
+        </div>
+        <div style="height:9px; background:#F4ECE1; margin:0 -40px;"></div>
+        <div style="display:flex; flex-direction:column;">
+          <button onClick="{{ goReservations }}" style="display:flex; justify-content:space-between; align-items:center; padding:18px 20px; background:none; border:none; border-bottom:1px solid #F4ECE1; cursor:pointer; font:400 15px 'IBM Plex Sans KR'; color:#3f352c;">내 예약 내역 <span style="color:#C9BCAD;">›</span></button>
+          <button style="display:flex; justify-content:space-between; align-items:center; padding:18px 20px; background:none; border:none; border-bottom:1px solid #F4ECE1; cursor:pointer; font:400 15px 'IBM Plex Sans KR'; color:#3f352c;">알림 설정 <span style="color:#C9BCAD;">›</span></button>
+          <button onClick="{{ openSupport }}" style="display:flex; justify-content:space-between; align-items:center; padding:18px 20px; background:none; border:none; border-bottom:1px solid #F4ECE1; cursor:pointer; font:400 15px 'IBM Plex Sans KR'; color:#3f352c;">고객센터 <span style="color:#C9BCAD;">›</span></button>
+          <button onClick="{{ logout }}" style="display:flex; justify-content:space-between; align-items:center; padding:18px 20px; background:none; border:none; cursor:pointer; font:400 15px 'IBM Plex Sans KR'; color:#C0492F;">로그아웃 <span style="color:#E0BFB7;">›</span></button>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+  </main>
+
+  <!-- ============ BOTTOM TAB BAR (mobile) ============ -->
+  <sc-if value="{{ showTab }}">
+    <nav style="flex:0 0 auto; display:flex; background:#fff; border-top:1px solid #EFE7DC; padding-bottom:env(safe-area-inset-bottom);">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+        <button onClick="{{ t.onTap }}" style="{{ t.style }}"><span style="{{ t.dotStyle }}"></span>{{ t.label }}</button>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <!-- ============ TOAST ============ -->
+  <sc-if value="{{ toast }}">
+    <div onClick="{{ dismissToast }}" style="{{ toastStyle }}">{{ toast }}</div>
+  </sc-if>
+
+  <!-- ============ FILTER SHEET ============ -->
+  <sc-if value="{{ filterOpen }}">
+    <div style="{{ filterScrimStyle }}">
+      <div style="{{ filterPanelStyle }}">
+        <sc-if value="{{ notWide }}"><div style="width:38px; height:4px; border-radius:999px; background:#E0D5C5; margin:0 auto 16px;"></div></sc-if>
+        <div style="font:600 18px 'Gowun Batang',serif; color:#211711; margin-bottom:18px;">필터</div>
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <sc-for list="{{ filterGroups }}" as="g" hint-placeholder-count="3">
+            <div>
+              <div style="font:600 14px 'IBM Plex Sans KR'; color:#3f352c; margin-bottom:11px;">{{ g.title }}</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.onToggle }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex; gap:11px; margin-top:26px;">
+          <button onClick="{{ resetDraft }}" style="width:108px; flex:0 0 auto; height:52px; border-radius:13px; border:1px solid #E7DDCF; background:#fff; color:#3f352c; cursor:pointer; font:600 15px 'IBM Plex Sans KR';">초기화</button>
+          <button onClick="{{ applyFilters }}" style="flex:1; height:52px; border-radius:13px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 16px 'IBM Plex Sans KR';">적용하기</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ CANCEL MODAL ============ -->
+  <sc-if value="{{ modalOpen }}">
+    <div style="position:fixed; inset:0; z-index:90; background:rgba(33,23,17,.45); display:flex; align-items:center; justify-content:center; padding:32px; animation:omifade .2s ease;">
+      <div style="width:100%; max-width:380px; background:#fff; border-radius:18px; padding:24px; text-align:center; animation:omipop .24s ease;">
+        <div style="font:600 17px 'Gowun Batang',serif; color:#211711;">예약을 취소할까요?</div>
+        <div style="font:400 13px 'IBM Plex Sans KR'; color:#80736A; margin-top:9px; line-height:1.6;">취소 후에는 되돌릴 수 없으며<br>취소 정책이 적용될 수 있어요.</div>
+        <div style="display:flex; gap:10px; margin-top:22px;">
+          <button onClick="{{ closeModal }}" style="flex:1; height:48px; border-radius:12px; border:1px solid #E7DDCF; background:#fff; color:#3f352c; cursor:pointer; font:600 14px 'IBM Plex Sans KR';">닫기</button>
+          <button onClick="{{ doCancel }}" style="flex:1; height:48px; border-radius:12px; border:none; background:#C0492F; color:#fff; cursor:pointer; font:600 14px 'IBM Plex Sans KR';">예약 취소</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ LOADING OVERLAY ============ -->
+  <sc-if value="{{ loading }}">
+    <div style="position:fixed; inset:0; z-index:95; background:rgba(253,251,247,.72); display:flex; align-items:center; justify-content:center; animation:omifade .15s ease;">
+      <div style="width:44px; height:44px; border-radius:50%; border:3px solid #EAD9C2; border-top-color:#C0492F; animation:omispin .8s linear infinite;"></div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props){ super(props); this.mainRef = React.createRef(); }
+  state = {
+    screen:'s0', history:[], auth:false,
+    user:{ name:'김미식', email:'mishik@omi.kr' },
+    returnTo:null,
+    vw: (typeof window!=='undefined'? window.innerWidth : 1280),
+    selectedId:'latra', galleryIdx:0,
+    category:'전체', query:'', sort:'추천순', view:'list',
+    filters:{cuisine:[],region:[],price:[]}, draftFilters:null, filterOpen:false,
+    demoState:'normal',
+    party:2, date:null, time:null, calMonth:{y:2026,m:5},
+    name:'', phone:'', request:'', agree:false, lastResNo:null,
+    resTab:'upcoming', expandedRes:null,
+    reservations:[
+      {id:'r1', when:'upcoming', restaurantId:'latra', restaurant:'라트라', date:'2026.07.03 (금)', time:'19:30', party:2, seat:'홀 · 2인 테이블', status:'예약 확정', no:'OMI-2K7P3'},
+      {id:'r2', when:'past', restaurantId:'mokryeon', restaurant:'목련식당', date:'2026.05.18 (일)', time:'18:00', party:4, seat:'룸 · 좌식', status:'방문 완료', no:'OMI-9F1Q8'}
+    ],
+    toast:null, modal:null, loading:false
+  };
+
+  componentDidMount(){ this._onResize=()=>{ const w=window.innerWidth; if(w!==this.state.vw) this.setState({vw:w}); }; window.addEventListener('resize',this._onResize); }
+  componentWillUnmount(){ window.removeEventListener('resize',this._onResize); clearTimeout(this._t); }
+
+  photo(id,w,h){ return {backgroundImage:`url("https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=72")`, backgroundSize:'cover', backgroundPosition:'center'}; }
+
+  restaurants(){ return [
+    {id:'latra', name:'라트라', cuisine:'양식', cuisineLabel:'이탈리안', region:'한남동', price:'₩₩₩', rating:4.8, reviews:'1,240', tags:['데이트','와인페어링'], hours:'11:30 - 22:00 · 매주 월 휴무', address:'서울 용산구 한남대로27길 12', availSoon:true,
+      imgs:['photo-1551183053-bf91a1d81141','photo-1414235077428-338989a2e8c0','photo-1504674900247-0877df9cc836','photo-1540189549336-e6e99c3679fe'],
+      menu:[['트러플 탈리아텔레','32,000'],['포르치니 리조토','29,000'],['티본 스테이크 500g','78,000'],['부라타 카프레제','21,000']]},
+    {id:'mugen', name:'스시 무겐', cuisine:'일식', cuisineLabel:'오마카세', region:'청담동', price:'₩₩₩₩', rating:4.9, reviews:'860', tags:['오마카세','기념일'], hours:'12:00 - 22:00 · 매주 월 휴무', address:'서울 강남구 도산대로51길 20', availSoon:true,
+      imgs:['photo-1579871494447-9811cf80d66c','photo-1553621042-f6e147245754','photo-1517248135467-4c7edcad34c4','photo-1559339352-11d035aa65de'],
+      menu:[['런치 오마카세 12피스','90,000'],['디너 오마카세 18피스','180,000'],['사케 페어링','60,000']]},
+    {id:'mokryeon', name:'목련식당', cuisine:'한식', cuisineLabel:'한정식', region:'성수동', price:'₩₩', rating:4.7, reviews:'2,100', tags:['모임','가성비'], hours:'11:00 - 21:30 · 매주 월 휴무', address:'서울 성동구 연무장길 33', availSoon:true,
+      imgs:['photo-1504674900247-0877df9cc836','photo-1546069901-ba9599a7e63c','photo-1540189549336-e6e99c3679fe','photo-1414235077428-338989a2e8c0'],
+      menu:[['목련 한상 2인','46,000'],['도미 맑은탕','38,000'],['전복 솥밥','22,000'],['모둠전','19,000']]},
+    {id:'pannello', name:'빠넬로', cuisine:'양식', cuisineLabel:'파스타바', region:'연남동', price:'₩₩', rating:4.6, reviews:'940', tags:['캐주얼','파스타'], hours:'11:30 - 21:00 · 매주 월 휴무', address:'서울 마포구 동교로38길 9', availSoon:false,
+      imgs:['photo-1551183053-bf91a1d81141','photo-1559339352-11d035aa65de','photo-1540189549336-e6e99c3679fe','photo-1504674900247-0877df9cc836'],
+      menu:[['감바스 알 아히요','18,000'],['라구 파파르델레','21,000'],['마르게리타','16,000']]},
+    {id:'chai', name:'차이797', cuisine:'중식', cuisineLabel:'모던 중식', region:'광화문', price:'₩₩₩', rating:4.5, reviews:'1,530', tags:['비즈니스','코스'], hours:'11:30 - 22:00 · 매주 월 휴무', address:'서울 종로구 새문안로5길 7', availSoon:false,
+      imgs:['photo-1559339352-11d035aa65de','photo-1517248135467-4c7edcad34c4','photo-1504674900247-0877df9cc836','photo-1540189549336-e6e99c3679fe'],
+      menu:[['멘보샤','24,000'],['마라 칠리프론','29,000'],['불도장 1인','58,000']]},
+    {id:'ondo', name:'온도', cuisine:'다이닝', cuisineLabel:'모던 한식', region:'한남동', price:'₩₩₩', rating:4.8, reviews:'720', tags:['분위기','모던한식'], hours:'17:00 - 23:00 · 매주 월 휴무', address:'서울 용산구 이태원로55가길 26', availSoon:true,
+      imgs:['photo-1517248135467-4c7edcad34c4','photo-1414235077428-338989a2e8c0','photo-1546069901-ba9599a7e63c','photo-1579871494447-9811cf80d66c'],
+      menu:[['셰프 테이스팅 코스','110,000'],['한우 채끝 구이','62,000'],['제철 나물 한 접시','17,000']]}
+  ]; }
+  reviewsData(){ return [
+    {name:'정O욱', rating:5, date:'2026.06', body:'분위기도 좋고 코스 구성이 알찼어요. 기념일에 딱입니다.'},
+    {name:'김O연', rating:4, date:'2026.05', body:'전반적으로 만족. 웨이팅이 조금 있었지만 음식은 훌륭했습니다.'},
+    {name:'이O진', rating:5, date:'2026.05', body:'재방문 의사 100%. 직원분들이 친절하셨어요.'}
+  ]; }
+  ratingDist(){ return [[5,72],[4,18],[3,6],[2,2],[1,2]]; }
+
+  scrollTop(){ requestAnimationFrame(()=>{ if(this.mainRef.current) this.mainRef.current.scrollTop=0; }); }
+  nav(screen, patch){ this.setState(s=>({ history:[...s.history, s.screen], screen, filterOpen:false, expandedRes:null, ...(patch||{}) })); this.scrollTop(); }
+  back(){ this.setState(s=>{ const h=s.history.slice(); const prev=h.pop()||'s1'; return {history:h, screen:prev, filterOpen:false}; }); this.scrollTop(); }
+  toast(msg){ this.setState({toast:msg}); clearTimeout(this._t); this._t=setTimeout(()=>this.setState({toast:null}),2400); }
+  dismissToast(){ this.setState({toast:null}); }
+  openSupport(){ this.toast('고객센터는 준비 중이에요'); }
+
+  login(){ this.setState({loading:true}); setTimeout(()=>{ const to=this.state.returnTo; this.setState({auth:true, loading:false, returnTo:null}); if(to==='s4'){ this.startReservation(); } else { this.nav(to||'s1'); } this.toast('환영합니다, '+this.state.user.name+'님'); },850); }
+  logout(){ this.setState({auth:false, history:[]}); this.nav('s0'); this.toast('로그아웃되었어요'); }
+
+  goTab(tab){ if(tab==='home') return this.nav('s1');
+    if(tab==='search'){ this.nav('s2'); return this.runLoading(); }
+    if(tab==='reservations'){ if(!this.state.auth){ this.setState({returnTo:'s7'}); return this.nav('s0'); } return this.nav('s7'); }
+    if(tab==='profile'){ if(!this.state.auth){ this.setState({returnTo:'profile'}); return this.nav('s0'); } return this.nav('profile'); } }
+  goHome(){ this.nav('s1'); }
+  goProfile(){ this.goTab('profile'); }
+  goReservations(){ this.goTab('reservations'); }
+
+  runLoading(){ this.setState({demoState:'loading'}); setTimeout(()=>{ this.setState(s=> s.demoState==='loading'?{demoState:'normal'}:{} ); },650); }
+  openSearch(){ this.nav('s2'); this.runLoading(); }
+  selectCategory(c){ const cc=['한식','일식','양식','중식','다이닝']; let filters={cuisine:[],region:[],price:[]}, query=''; if(c!=='전체'){ if(cc.includes(c)) filters.cuisine=[c]; else query=c; } this.setState({category:c, query, filters}); this.nav('s2'); this.runLoading(); }
+  selectRestaurant(id){ this.nav('s3',{selectedId:id, galleryIdx:0}); }
+  curRestaurant(){ return this.restaurants().find(r=>r.id===this.state.selectedId)||this.restaurants()[0]; }
+  callRestaurant(){ this.toast('전화 연결: ' + this.curRestaurant().name); }
+
+  reserveGuard(){ if(!this.state.auth){ this.setState({returnTo:'s4'}); return this.nav('s0'); } this.startReservation(); }
+  startReservation(){ this.nav('s4',{party:2, date:null, time:null, calMonth:{y:2026,m:5}}); }
+  setParty(n){ n=Math.max(2,Math.min(10,n)); this.setState({party:n}); }
+  prevMonth(){ this.setState(s=>{ let {y,m}=s.calMonth; if(y===2026&&m<=5) return {}; m--; if(m<0){m=11;y--;} return {calMonth:{y,m}}; }); }
+  nextMonth(){ this.setState(s=>{ let {y,m}=s.calMonth; if(y===2026&&m>=8) return {}; m++; if(m>11){m=0;y++;} return {calMonth:{y,m}}; }); }
+  selectDay(ds){ this.setState({date:ds, time:null}); }
+  selectSlot(t){ this.setState({time:t}); }
+  canNext(){ const s=this.state; return !!(s.party&&s.date&&s.time); }
+  gotoInfo(){ if(!this.canNext()) return; this.nav('s5',{ name:this.state.name||this.state.user.name }); }
+
+  setName(e){ this.setState({name:e.target.value}); }
+  setPhone(e){ this.setState({phone:e.target.value}); }
+  setRequest(e){ this.setState({request:e.target.value}); }
+  toggleAgree(){ this.setState(s=>({agree:!s.agree})); }
+  phoneValid(){ return /^01\d{8,9}$/.test((this.state.phone||'').replace(/\D/g,'')); }
+  canConfirm(){ const s=this.state; return !!(s.name.trim()&&this.phoneValid()&&s.agree); }
+  fmtDate(ds){ if(!ds) return ''; const [y,m,d]=ds.split('-').map(Number); const wd=['일','월','화','수','목','금','토'][new Date(y,m-1,d).getDay()]; return `${y}.${String(m).padStart(2,'0')}.${String(d).padStart(2,'0')} (${wd})`; }
+  confirmReservation(){ if(!this.canConfirm()) return; this.setState({loading:true}); setTimeout(()=>{ const r=this.curRestaurant(); const no='OMI-'+Math.random().toString(36).slice(2,7).toUpperCase(); const res={id:'r'+Date.now(), when:'upcoming', restaurantId:r.id, restaurant:r.name, date:this.fmtDate(this.state.date), time:this.state.time, party:this.state.party, seat:'홀 · '+this.state.party+'인', status:'예약 확정', no}; this.setState(s=>({reservations:[res,...s.reservations], lastResNo:no, loading:false})); this.nav('s6'); this.toast('예약이 완료되었어요'); },800); }
+
+  changeRes(res){ this.nav('s4',{selectedId:res.restaurantId, party:res.party, date:null, time:null, calMonth:{y:2026,m:5}}); this.toast('변경할 일시를 다시 선택해 주세요'); }
+  askCancel(id){ this.setState({modal:{type:'cancel', id}}); }
+  doCancel(){ const id=this.state.modal.id; this.setState(s=>({reservations:s.reservations.filter(r=>r.id!==id), modal:null})); this.toast('예약이 취소되었어요'); }
+  closeModal(){ this.setState({modal:null}); }
+  setResTab(t){ this.setState({resTab:t, expandedRes:null}); }
+  expandRes(id){ this.setState(s=>({expandedRes: s.expandedRes===id?null:id})); }
+
+  setSort(s){ this.setState({sort:s}); }
+  setListView(){ this.setState({view:'list'}); }
+  setMapView(){ this.setState({view:'map'}); }
+  openFilter(){ this.setState(s=>({filterOpen:true, draftFilters:{cuisine:[...s.filters.cuisine], region:[...s.filters.region], price:[...s.filters.price]}})); }
+  toggleFilterValue(group,val){ this.setState(s=>{ const d={cuisine:[...s.draftFilters.cuisine],region:[...s.draftFilters.region],price:[...s.draftFilters.price]}; const a=d[group]; const i=a.indexOf(val); if(i>=0) a.splice(i,1); else a.push(val); return {draftFilters:d}; }); }
+  resetDraft(){ this.setState({draftFilters:{cuisine:[],region:[],price:[]}}); }
+  applyFilters(){ this.setState(s=>({filters:s.draftFilters, filterOpen:false})); this.runLoading(); }
+  resetAll(){ this.setState({filters:{cuisine:[],region:[],price:[]}, query:'', category:'전체'}); this.runLoading(); }
+  setQuery(e){ this.setState({query:e.target.value}); }
+  setDemo(s){ this.setState({demoState:s}); }
+  nextGallery(){ this.setState(s=>({galleryIdx:(s.galleryIdx+1)%4})); }
+  setGalleryDot(i){ this.setState({galleryIdx:i}); }
+
+  filteredResults(){ let arr=this.restaurants().slice(); const q=(this.state.query||'').trim(); if(q) arr=arr.filter(r=> (r.name+r.region+r.cuisineLabel+r.cuisine).includes(q)); const f=this.state.filters; if(f.cuisine.length) arr=arr.filter(r=>f.cuisine.includes(r.cuisine)); if(f.region.length) arr=arr.filter(r=>f.region.includes(r.region)); if(f.price.length) arr=arr.filter(r=>f.price.includes(r.price)); if(this.state.sort==='평점순') arr.sort((a,b)=>b.rating-a.rating); else if(this.state.sort==='거리순') arr.sort((a,b)=>a.name.localeCompare(b.name,'ko')); return arr; }
+
+  vm(r, extra){ return Object.assign({ id:r.id, name:r.name, cuisineLabel:r.cuisineLabel, region:r.region, price:r.price, rating:r.rating, reviews:r.reviews, availSoon:r.availSoon, onTap:()=>this.selectRestaurant(r.id) }, extra||{}); }
+
+  renderVals(){
+    const st=this.state; const C='#C0492F', GOLD='#C49A3F', INK='#211711', INK2='#80736A';
+    const screen=st.screen;
+    const wide = st.vw>=900;
+    const flags={ isS0:screen==='s0', isS1:screen==='s1', isS2:screen==='s2', isS3:screen==='s3', isS4:screen==='s4', isS5:screen==='s5', isS6:screen==='s6', isS7:screen==='s7', isProfile:screen==='profile' };
+    const contentScreens=['s1','s2','s3','s4','s5','s6','s7','profile'];
+    const showTopNav = wide && contentScreens.includes(screen);
+    const showTab = !wide && ['s1','s2','s7','profile'].includes(screen);
+
+    const rootStyle={ height:'100dvh', display:'flex', flexDirection:'column', background:'#FDFBF7', overflow:'hidden' };
+    const mainStyle={ flex:'1', overflowY:'auto', overflowX:'hidden', position:'relative' };
+
+    const pageWrap = wide ? {maxWidth:'1200px', margin:'0 auto', width:'100%', padding:'0 32px'} : {};
+    const pageWrapNarrow = wide ? {maxWidth:'820px', margin:'0 auto', width:'100%', padding:'0 24px'} : {};
+    const formWrap = wide ? {maxWidth:'560px', margin:'0 auto', width:'100%'} : {};
+
+    // nav links
+    const tabMapRev={s1:'home', s2:'search', s3:'home', s7:'reservations', profile:'profile', s4:'home', s5:'home', s6:'home'};
+    const activeNav=tabMapRev[screen];
+    const navLinks=[['home','홈'],['search','검색'],['reservations','내 예약']].map(([k,l])=>({key:k,label:l,onTap:()=>this.goTab(k),
+      style:{padding:'9px 16px',borderRadius:'10px',border:'none',background:activeNav===k?'#F6ECDF':'transparent',cursor:'pointer',font:(activeNav===k?'600':'400')+" 14px 'IBM Plex Sans KR'",color:activeNav===k?C:'#5c5147'}}));
+
+    // bottom tabs
+    const activeTab={s1:'home', s2:'search', s7:'reservations', profile:'profile'}[screen];
+    const tabs=[['home','홈'],['search','검색'],['reservations','내 예약'],['profile','마이']].map(([k,l])=>({key:k,label:l,active:activeTab===k, onTap:()=>this.goTab(k),
+      style:{flex:'1',display:'flex',flexDirection:'column',alignItems:'center',gap:'5px',padding:'9px 0',background:'none',border:'none',cursor:'pointer',font:(activeTab===k?'600':'400')+" 11px 'IBM Plex Sans KR'",color:activeTab===k?C:'#A89C8E'},
+      dotStyle:{width:'5px',height:'5px',borderRadius:'50%',background:activeTab===k?C:'transparent'} }));
+
+    const chip=(active)=>({padding:'8px 15px',borderRadius:'999px',border:'1px solid '+(active?C:'#E7DDCF'),background:active?C:'#fff',color:active?'#fff':'#5c5147',cursor:'pointer',whiteSpace:'nowrap',font:(active?'600':'400')+" 13px 'IBM Plex Sans KR'"});
+    const categories=['전체','한식','일식','양식','중식','오마카세','다이닝'].map(c=>({label:c, onTap:()=>this.selectCategory(c), style:chip(st.category===c)}));
+
+    const rs=this.restaurants();
+    const homeAvailable=rs.filter(r=>r.availSoon).map(r=>this.vm(r,{
+      availCardStyle: wide?{cursor:'pointer'}:{flex:'0 0 230px',cursor:'pointer'},
+      coverStyle: Object.assign({}, this.photo(r.imgs[0],480,320), {width:'100%',height:wide?'176px':'150px',borderRadius:'15px',overflow:'hidden',position:'relative'})
+    }));
+    const homePopular=rs.slice().sort((a,b)=>parseInt(b.reviews.replace(/,/g,''))-parseInt(a.reviews.replace(/,/g,''))).map((r,i)=>this.vm(r,{rank:i+1,
+      thumbStyle: Object.assign({}, this.photo(r.imgs[0],160,160), {width:'62px',height:'62px',borderRadius:'13px',flex:'0 0 auto'})
+    }));
+
+    // home responsive containers
+    const homeHeaderStyle = wide ? {position:'sticky',top:'0',zIndex:'5',background:'rgba(253,251,247,.94)',backdropFilter:'blur(10px)',padding:'18px 0 16px',borderBottom:'1px solid #F1E9DD'} : {position:'sticky',top:'0',zIndex:'5',background:'rgba(253,251,247,.94)',backdropFilter:'blur(10px)',padding:'14px 18px 12px',borderBottom:'1px solid #F1E9DD'};
+    const homeSearchBtnStyle = Object.assign({width:'100%',display:'flex',alignItems:'center',gap:'9px',height:wide?'52px':'46px',padding:'0 16px',borderRadius:'13px',border:'1px solid #ECE2D4',background:'#fff',cursor:'pointer',font:"400 14px 'IBM Plex Sans KR'",color:'#9a8d80',textAlign:'left'}, wide?{maxWidth:'520px',marginTop:'0'}:{marginTop:'13px'});
+    const catWrapStyle = wide ? {display:'flex',flexWrap:'wrap',gap:'8px',padding:'18px 0 8px'} : {display:'flex',gap:'8px',overflowX:'auto',padding:'14px 18px 16px'};
+    const homeSectionHeadStyle = {padding:wide?'18px 0 4px':'4px 18px 4px',display:'flex',alignItems:'baseline',justifyContent:'space-between'};
+    const availContainerStyle = wide ? {display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'20px',padding:'14px 0 8px'} : {display:'flex',gap:'14px',overflowX:'auto',padding:'12px 18px 20px'};
+    const popularContainerStyle = wide ? {display:'grid',gridTemplateColumns:'1fr 1fr',gap:'2px 28px',padding:'10px 0 0'} : {display:'flex',flexDirection:'column'};
+    const popularRowStyle = {display:'flex',gap:'13px',padding:wide?'14px 0':'13px 18px',cursor:'pointer',borderBottom:'1px solid #F4ECE1',alignItems:'center'};
+
+    // search
+    const results=this.filteredResults();
+    const pinPool=[{left:'24%',top:'30%'},{left:'60%',top:'24%'},{left:'42%',top:'54%'},{left:'72%',top:'62%'},{left:'30%',top:'72%'},{left:'80%',top:'42%'}];
+    const resultsVm=results.map((r,i)=>this.vm(r,{ rank:i+1,
+      thumbStyle: Object.assign({}, this.photo(r.imgs[0],200,200), {width:'84px',height:'84px',borderRadius:'13px',flex:'0 0 auto'}),
+      pinStyle:Object.assign({position:'absolute',transform:'translate(-50%,-100%)',display:'flex',flexDirection:'column',alignItems:'center',cursor:'pointer'}, pinPool[i%pinPool.length]) }));
+    const searchHeaderStyle = {position:'sticky',top:'0',zIndex:'5',background:'#FDFBF7'};
+    const resultsContainerStyle = wide ? {display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px',padding:'8px 0'} : {display:'flex',flexDirection:'column'};
+    const resultRowStyle = wide ? {display:'flex',gap:'13px',padding:'14px',cursor:'pointer',border:'1px solid #F0E8DC',borderRadius:'14px',background:'#fff'} : {display:'flex',gap:'13px',padding:'14px 16px',cursor:'pointer',borderBottom:'1px solid #F4ECE1'};
+    const mapBoxStyle = {margin:wide?'14px 0':'14px 16px',height:wide?'460px':'380px',borderRadius:'16px',overflow:'hidden',position:'relative',background:'linear-gradient(0deg,#E4EAE0,#E4EAE0), repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px 46px), repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 46px)',border:'1px solid #E1DBCF'};
+    const fcount=(g)=>st.filters[g].length;
+    const filterChips=[['cuisine','음식 종류'],['region','지역'],['price','가격대']].map(([g,l])=>{ const n=fcount(g); const active=n>0; return {key:g,label:n?l+' '+n:l, onTap:()=>this.openFilter(), style:chip(active)}; });
+    const sortOptions=['추천순','평점순','거리순'].map(s=>({label:s,onTap:()=>this.setSort(s), style:{padding:'6px 10px',borderRadius:'8px',border:'none',background:st.sort===s?'#F4E9DA':'transparent',cursor:'pointer',font:(st.sort===s?'600':'400')+" 12px 'IBM Plex Sans KR'",color:st.sort===s?C:INK2}}));
+    const viewBtn=(on)=>({padding:'7px 14px',border:'none',cursor:'pointer',background:on?C:'#fff',color:on?'#fff':INK2,font:"600 12px 'IBM Plex Sans KR'"});
+    const demoOptions=[['정상','normal'],['로딩','loading'],['빈','empty'],['오류','error']].map(([l,k])=>({label:l,onTap:()=>this.setDemo(k), style:{padding:'4px 10px',borderRadius:'999px',border:'1px solid '+(st.demoState===k?C:'#E1D6C6'),background:st.demoState===k?'#F8EDDD':'#fff',color:st.demoState===k?C:'#9a8d80',cursor:'pointer',font:"500 11px 'IBM Plex Sans KR'"}}));
+
+    // detail
+    const cur=this.curRestaurant();
+    const curMenu=cur.menu.map(m=>({name:m[0],price:m[1]}));
+    const curTags=cur.tags.map(t=>({label:'#'+t}));
+    const heroStyle = Object.assign({position:'relative',cursor:'pointer',overflow:'hidden'}, this.photo(cur.imgs[st.galleryIdx],1000,680), {height:wide?'420px':'288px',borderRadius:wide?'18px':'0'});
+    const galleryDots=[0,1,2,3].map(i=>({onTap:(e)=>{ if(e&&e.stopPropagation)e.stopPropagation(); this.setGalleryDot(i); }, style:{width:i===st.galleryIdx?'18px':'6px',height:'6px',borderRadius:'999px',background:i===st.galleryIdx?'#fff':'rgba(255,255,255,.6)',transition:'all .2s',cursor:'pointer',border:'none',padding:'0',boxShadow:'0 1px 3px rgba(0,0,0,.3)'}}));
+    const reviews=this.reviewsData().map(r=>({name:r.name,date:r.date,body:r.body,stars:'★★★★★'.slice(0,r.rating)+'☆☆☆☆☆'.slice(0,5-r.rating)}));
+    const dist=this.ratingDist().map(d=>({star:d[0]+'점', pct:d[1], barStyle:{height:'100%',width:d[1]+'%',background:GOLD,borderRadius:'999px'}}));
+    const detailWrap = wide ? {maxWidth:'1120px',margin:'0 auto',width:'100%',padding:'28px 32px 40px'} : {};
+    const detailGrid = wide ? {display:'grid',gridTemplateColumns:'1.6fr 1fr',gap:'34px',alignItems:'start'} : {};
+    const detailBodyPad = wide ? {padding:'22px 4px 0'} : {padding:'20px 20px 0'};
+    const detailBodyPadLast = wide ? {padding:'22px 4px 0'} : {padding:'20px 20px 28px'};
+    const detailDivider = wide ? {height:'1px',background:'#F1E9DD',margin:'24px 4px 0'} : {height:'9px',background:'#F4ECE1',margin:'22px 0 0'};
+    const reviewsContainerStyle = wide ? {display:'grid',gridTemplateColumns:'1fr 1fr',gap:'12px'} : {display:'flex',flexDirection:'column',gap:'12px'};
+
+    // calendar
+    const cm=st.calMonth; const first=new Date(cm.y,cm.m,1).getDay(); const dim=new Date(cm.y,cm.m+1,0).getDate(); const todayN=new Date(2026,5,26);
+    const dayCells=[]; for(let i=0;i<first;i++) dayCells.push({key:'e'+i,label:'',style:{visibility:'hidden',height:'42px'}, onTap:()=>{}});
+    for(let d=1; d<=dim; d++){ const dt=new Date(cm.y,cm.m,d); const ds=`${cm.y}-${String(cm.m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const isPast=dt<todayN; const isMon=dt.getDay()===1; const disabled=isPast||isMon; const selected=st.date===ds; const sun=dt.getDay()===0;
+      let style={height:'42px',display:'flex',alignItems:'center',justifyContent:'center',borderRadius:'11px',cursor:disabled?'default':'pointer',font:(selected?'600':'400')+" 14px 'IBM Plex Sans KR'",border:'none'};
+      if(selected){ style.background=C; style.color='#fff'; } else if(disabled){ style.background='transparent'; style.color='#D2C7B9'; style.textDecoration=isMon?'line-through':'none'; } else { style.background='#fff'; style.color=sun?C:INK; }
+      dayCells.push({key:ds,label:String(d),disabled,selected, onTap:disabled?(()=>{}):(()=>this.selectDay(ds)), style}); }
+    const weekdays=['일','월','화','수','목','금','토'];
+    const monthLabel=`${cm.y}년 ${cm.m+1}월`;
+    const slotList=['12:00','12:30','13:00','18:00','18:30','19:00','19:30','20:00','20:30']; const closed=['13:00','19:00'];
+    const slots= st.date? slotList.map(t=>{ const dis=closed.includes(t); const sel=st.time===t; let style={padding:'12px 0',textAlign:'center',borderRadius:'11px',cursor:dis?'default':'pointer',border:'1px solid '+(sel?C:(dis?'#EFE7DC':'#E7DDCF')),background:sel?C:(dis?'#F6F0E7':'#fff'),color:sel?'#fff':(dis?'#C3B6A8':INK),font:(sel?'600':'400')+" 14px 'IBM Plex Sans KR'",textDecoration:dis?'line-through':'none'}; return {label:dis?t+' 마감':t, onTap:dis?(()=>{}):(()=>this.selectSlot(t)), style}; }) : [];
+    const s4Summary= (st.date?this.fmtDate(st.date):'날짜')+' · '+(st.time||'시간')+' · '+st.party+'명';
+    const canNext=this.canNext();
+    const nextStyle={width:'100%',height:'54px',borderRadius:'14px',border:'none',cursor:canNext?'pointer':'default',background:canNext?C:'#E5DACB',color:canNext?'#fff':'#B6A998',font:"600 16px 'IBM Plex Sans KR'"};
+    const footerStyle = wide ? {flex:'0 0 auto',padding:'8px 16px 28px',background:'transparent'} : {position:'sticky',bottom:'0',padding:'12px 16px',background:'#fff',borderTop:'1px solid #EFE7DC'};
+
+    // s5
+    const s5Summary=[['식당',cur.name],['일시',this.fmtDate(st.date)+' '+(st.time||'')],['인원',st.party+'명']];
+    const phoneErr= st.phone && !this.phoneValid();
+    const canConfirm=this.canConfirm();
+    const confirmStyle={width:'100%',height:'54px',borderRadius:'14px',border:'none',cursor:canConfirm?'pointer':'default',background:canConfirm?C:'#E5DACB',color:canConfirm?'#fff':'#B6A998',font:"600 16px 'IBM Plex Sans KR'"};
+    const agreeBox={width:'24px',height:'24px',borderRadius:'7px',flex:'0 0 auto',display:'flex',alignItems:'center',justifyContent:'center',border:'1px solid '+(st.agree?C:'#D8CCBD'),background:st.agree?C:'#fff',color:'#fff',font:'13px',cursor:'pointer'};
+
+    // s6
+    const s6Summary=[['식당',cur.name],['일시',this.fmtDate(st.date)+' '+(st.time||'')],['인원',st.party+'명']];
+    const completeWrap = {width:'100%',maxWidth:'460px',flex:'1',display:'flex',flexDirection:'column'};
+
+    // s7
+    const resHeaderStyle = {position:'sticky',top:'0',zIndex:'5',background:'#FDFBF7'};
+    const resTabs=[['upcoming','다가오는'],['past','지난']].map(([k,l])=>({label:l,onTap:()=>this.setResTab(k), style:{flex:'1',padding:'12px 0',textAlign:'center',background:'none',border:'none',borderBottom:'2px solid '+(st.resTab===k?C:'transparent'),cursor:'pointer',font:(st.resTab===k?'600':'400')+" 14px 'IBM Plex Sans KR'",color:st.resTab===k?INK:INK2}}));
+    const restById=(id)=>rs.find(r=>r.id===id)||rs[0];
+    const resList=st.reservations.filter(r=>r.when===st.resTab).map(r=>({ id:r.id, restaurant:r.restaurant, date:r.date, time:r.time, party:r.party, seat:r.seat, no:r.no, status:r.status, expanded:st.expandedRes===r.id, canManage:r.when==='upcoming',
+      thumbStyle: Object.assign({}, this.photo(restById(r.restaurantId).imgs[0],160,160), {width:'58px',height:'58px',borderRadius:'12px',flex:'0 0 auto'}),
+      statusStyle:{padding:'3px 9px',borderRadius:'999px',font:"600 11px 'IBM Plex Sans KR'",background:r.when==='upcoming'?'#F1F6F0':'#F4ECE1',color:r.when==='upcoming'?'#2E7D5B':'#9a8d80'},
+      onExpand:()=>this.expandRes(r.id), onChange:()=>this.changeRes(r), onCancel:()=>this.askCancel(r.id) }));
+    const resEmpty=resList.length===0;
+
+    // overlays
+    const toastStyle={position:'fixed',left:'50%',bottom:(showTab?'84px':'40px'),transform:'translateX(-50%)',zIndex:'80',background:'rgba(33,23,17,.94)',color:'#fff',padding:'12px 20px',borderRadius:'12px',font:"500 13px 'IBM Plex Sans KR'",whiteSpace:'nowrap',boxShadow:'0 10px 28px -10px rgba(0,0,0,.5)',animation:'omitoast .26s ease'};
+    const filterScrimStyle={position:'fixed',inset:'0',zIndex:'85',background:'rgba(33,23,17,.4)',display:'flex',alignItems:wide?'center':'flex-end',justifyContent:'center',animation:'omifade .2s ease'};
+    const filterPanelStyle= wide ? {width:'440px',maxWidth:'92%',background:'#FDFBF7',borderRadius:'20px',padding:'24px',animation:'omipop .24s ease'} : {width:'100%',background:'#FDFBF7',borderRadius:'22px 22px 0 0',padding:'18px 20px 24px',animation:'omiup .28s cubic-bezier(.2,.8,.2,1)'};
+
+    // login
+    const loginSectionStyle = wide ? {minHeight:'100%',display:'flex'} : {minHeight:'100%',display:'block'};
+    const loginHeroStyle = Object.assign({flex:'1',position:'relative',minHeight:'100%'}, this.photo('photo-1517248135467-4c7edcad34c4',1200,1400));
+    const loginBannerStyle = Object.assign({width:'100%',height:'228px',borderRadius:'20px',overflow:'hidden',position:'relative',boxShadow:'0 16px 38px -16px rgba(120,70,40,.4)'}, this.photo('photo-1414235077428-338989a2e8c0',700,460));
+
+    const userInitial=(st.user.name||'U').trim().charAt(0);
+
+    return Object.assign({}, flags, {
+      mainRef:this.mainRef, wide, notWide:!wide, rootStyle, mainStyle, pageWrap, pageWrapNarrow, formWrap,
+      showTopNav, navLinks, auth:st.auth, notAuth:!st.auth, userName:st.user.name, userEmail:st.user.email, userInitial,
+      showTab, tabs, toast:st.toast, toastStyle, loading:st.loading,
+      filterOpen:st.filterOpen, filterScrimStyle, filterPanelStyle, modal:st.modal, modalOpen:!!st.modal,
+      login:()=>this.login(), logout:()=>this.logout(), openSupport:()=>this.openSupport(), back:()=>this.back(), openSearch:()=>this.openSearch(), dismissToast:()=>this.dismissToast(), closeModal:()=>this.closeModal(), doCancel:()=>this.doCancel(),
+      goHome:()=>this.goHome(), goProfile:()=>this.goProfile(), goReservations:()=>this.goReservations(),
+      loginSectionStyle, loginHeroStyle, loginBannerStyle,
+      categories, catWrapStyle, homeHeaderStyle, homeSearchBtnStyle, homeSectionHeadStyle, availContainerStyle, popularContainerStyle, popularRowStyle, homeAvailable, homePopular,
+      query:st.query, setQuery:(e)=>this.setQuery(e), filterChips, resetAll:()=>this.resetAll(), sortOptions, searchHeaderStyle, resultsContainerStyle, resultRowStyle, mapBoxStyle,
+      listBtnStyle:viewBtn(st.view==='list'), mapBtnStyle:viewBtn(st.view==='map'), setListView:()=>this.setListView(), setMapView:()=>this.setMapView(),
+      isListView:st.view==='list', isMapView:st.view==='map',
+      demoOptions, showResults:st.demoState==='normal'&&results.length>0, showLoading:st.demoState==='loading', showEmpty:st.demoState==='empty'||(st.demoState==='normal'&&results.length===0), showError:st.demoState==='error',
+      results:resultsVm, resultCount:results.length, skeletons:[1,2,3,4],
+      cur, curMenu, curTags, heroStyle, galleryDots, reviews, dist, reviewsContainerStyle, detailWrap, detailGrid, detailBodyPad, detailBodyPadLast, detailDivider,
+      reserveGuard:()=>this.reserveGuard(), callRestaurant:()=>this.callRestaurant(), nextGallery:()=>this.nextGallery(),
+      party:st.party, incParty:()=>this.setParty(st.party+1), decParty:()=>this.setParty(st.party-1), prevMonth:()=>this.prevMonth(), nextMonth:()=>this.nextMonth(), monthLabel, weekdays, dayCells, slots, hasDate:!!st.date, s4Summary, nextStyle, footerStyle, gotoInfo:()=>this.gotoInfo(),
+      s5Summary, name:st.name, phone:st.phone, request:st.request, setName:(e)=>this.setName(e), setPhone:(e)=>this.setPhone(e), setRequest:(e)=>this.setRequest(e), phoneErr, agree:st.agree, agreeBox, agreeMark:st.agree?'✓':'', toggleAgree:()=>this.toggleAgree(), confirmStyle, confirmReservation:()=>this.confirmReservation(),
+      lastResNo:st.lastResNo, s6Summary, completeWrap,
+      resHeaderStyle, resTabs, resList, resEmpty,
+      filterGroups: st.draftFilters? [
+        {key:'cuisine',title:'음식 종류',opts:['한식','일식','양식','중식','다이닝'].map(v=>({label:v, onToggle:()=>this.toggleFilterValue('cuisine',v), style:chip(st.draftFilters.cuisine.includes(v))}))},
+        {key:'region',title:'지역',opts:['한남동','청담동','성수동','연남동','광화문'].map(v=>({label:v, onToggle:()=>this.toggleFilterValue('region',v), style:chip(st.draftFilters.region.includes(v))}))},
+        {key:'price',title:'가격대',opts:['₩₩','₩₩₩','₩₩₩₩'].map(v=>({label:v, onToggle:()=>this.toggleFilterValue('price',v), style:chip(st.draftFilters.price.includes(v))}))}
+      ]:[],
+      resetDraft:()=>this.resetDraft(), applyFilters:()=>this.applyFilters()
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# ===== 비밀/환경변수 (절대 커밋 금지) =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets.json
+*.secret
+
+# ===== 배포 CLI 토큰/캐시 =====
+.vercel/
+.railway/
+.railpack/
+
+# ===== 파이썬 / 백엔드 =====
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# ===== DB 파일 =====
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== 노드 / 프론트엔드 =====
+node_modules/
+frontend/dist/
+dist/
+
+# ===== OS / 툴링 =====
+.DS_Store
+.playwright-mcp/
+*.log
